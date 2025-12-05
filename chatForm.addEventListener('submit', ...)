@@ -1,0 +1,8 @@
+// ...
+const data = await response.json();
+loadingMessage.remove(); 
+appendMessage('bot', data.response); 
+
+// Botun cevabını kaydet (TTS için)
+lastBotResponseText = data.response; // <--- BU SATIRI EKLEYİN!
+// ...

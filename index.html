@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot</title>
+
+    <style>
+        /* Modern Google Tasarımı CSS Kodları */
+        body { 
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: #f7f9fc;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .chat-container { 
+            width: 100%;
+            max-width: 600px;
+            height: 100vh;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background-color: #4285f4;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 1.2em;
+        }
+        .chat-header .title {
+            margin-left: 0;
+            font-size: 1.2em;
+        }
+
+        .chat-box { 
+            flex-grow: 1; 
+            overflow-y: auto; 
+            padding: 10px;
+            background-color: #f7f9fc;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .message { 
+            padding: 10px 15px;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            max-width: 80%;
+            line-height: 1.4;
+            position: relative;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+            font-size: 15px;
+        }
+
+        .bot { 
+            background-color: #e3f2fd;
+            color: #333;
+            align-self: flex-start;
+            margin-right: auto;
+            border-radius: 18px 18px 18px 4px;
+        }
+
+        .user { 
+            background-color: #4285f4;
+            color: white;
+            align-self: flex-end;
+            margin-left: auto; 
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        /* GİRİŞ ALANI STİLLERİ */
+        .input-container {
+            padding: 15px;
+            background-color: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .input-field {
+            flex-grow: 1;
+            min-height: 48px;
+            max-height: 150px;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 24px;
+            font-size: 16px;
+            background-color: white;
+            color: #333;
+            transition: border-color 0.3s;
+            resize: none;
+            overflow-y: auto;
+            line-height: 1.4;
+        }
+
+        .input-field:focus {
+            border-color: #4285f4;
+            outline: none;
+        }
+
+        .send-button, #imageButton, #speakToggle { 
+            background-color: #4285f4;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            color: white; 
+            cursor: pointer; 
+            font-size: 20px;
+            padding: 0;
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .send-button:hover, #imageButton:hover, #speakToggle:hover {
+            background-color: #357ae8;
+        }
+
+        /* Diğer stiller (Öğrenme, Scrollbar) */
+        #learning-prompt {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 12px;
+            margin-top: 10px;
+            align-items: flex-start;
+        }
+        #learning-prompt input {
+            width: calc(100% - 20px);
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            background-color: white;
+            color: #333;
+        }
+        #learning-prompt button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            background-color: #4285f4;
+            color: white;
+            height: auto;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        #learning-prompt button:hover {
+            background-color: #357ae8;
+        }
+
+        .chat-box::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-box::-webkit-scrollbar-thumb {
+            background-color: #b0b0b0;
+            border-radius: 2.5px;
+        }
+        .chat-box::-webkit-scrollbar-track {
+            background-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <span style="font-size: 24px; margin-right: 15px;">🤖</span>
+            <span class="title">Chatbot</span>
+        </div>
+        <div class="chat-box" id="chatBox">
+            <div class="message bot">
+                Merhaba! Ben yapımcım <strong>Atakan Terlemez</strong> tarafından programlanmış bir yapay zeka botuyum. Nasıl yardımcı olabilirim?
+            </div>
+        </div>
+        <form id="chatForm" class="input-container">
+            <textarea id="userInput" class="input-field" placeholder="Mesaj yazın..." rows="1" required></textarea>
+
+            <input type="file" id="imageInput" accept="image/*" style="display: none;">
+            <button type="button" id="imageButton" title="Fotoğraf Gönder" class="send-button">📷</button>
+
+            <button type="button" id="speakToggle" title="Sesli Konuşma Başlat/Durdur" class="send-button">🎤</button>
+
+            <button type="submit" class="send-button">➤</button>
+        </form>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chatBox');
+        const chatForm = document.getElementById('chatForm');
+        const userInput = document.getElementById('userInput'); 
+
+        let currentUnknownQuery = null; 
+        let lastBotResponseText = "Merhaba! Konuşma modunu başlattınız."; 
+
+        // Sesli Konuşma (TTS) ve Dinleme (STT) için değişkenler
+        let isSpeaking = false;
+        let isListening = false;
+        let recognition = null;
+
+        // YENİ EKLE: Seslerin yüklenmesini bekleme fonksiyonu
+        window.speechSynthesis.onvoiceschanged = () => {
+            console.log("Ses motorları yüklendi.");
+        };
+
+        // ------------------------------------
+        // SESLENDİRME (TTS) FONKSİYONU (Callback ve İyileştirilmiş Ses Seçimi)
+        // ------------------------------------
+        function speakResponse(text, onEndCallback = null) {
+            if (!('speechSynthesis' in window)) return;
+
+            // Konuşma zaten açıksa durdur
+            if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                document.getElementById('speakToggle').textContent = '🎤';
+                isSpeaking = false;
+                return;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text.replace(/<[^>]*>?/gm, '')); 
+            utterance.lang = 'tr-TR'; 
+            utterance.rate = 1.1; 
+
+            // YENİ: Ses Listesini Al ve En İyi Türkçe Sesi Seç
+            const voices = window.speechSynthesis.getVoices();
+            // Google'ı veya varsayılan tr-TR sesini bulmaya çalış
+            const turkishVoice = voices.find(voice => voice.lang === 'tr-TR' && (voice.name.includes('Google') || voice.default)); 
+
+            if (turkishVoice) {
+                utterance.voice = turkishVoice;
+            } 
+
+            // Konuşma başladığında/bittiğinde durumu güncelle
+            utterance.onstart = () => { isSpeaking = true; document.getElementById('speakToggle').textContent = '🛑'; }; 
+            utterance.onend = () => { 
+                isSpeaking = false; 
+                document.getElementById('speakToggle').textContent = '🎤';
+
+                // Konuşma bittikten sonra callback fonksiyonu çalıştır (otomatik dinlemeyi başlatmak için)
+                if (onEndCallback && typeof onEndCallback === 'function') {
+                    onEndCallback();
+                }
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // ------------------------------------
+        // DİNLEME (STT) FONKSİYONLARI
+        // ------------------------------------
+        function startListening() {
+            if (!('webkitSpeechRecognition' in window)) {
+                appendMessage('bot', "Üzgünüm, tarayıcınız bu sesli konuşma özelliğini desteklemiyor. (Sadece Chrome tabanlı tarayıcılar destekler)");
+                return;
+            }
+
+            // Eğer bot konuşuyorsa durdur
+            if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+            }
+
+            recognition = new webkitSpeechRecognition();
+            recognition.lang = 'tr-TR';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = function() {
+                isListening = true;
+                document.getElementById('speakToggle').textContent = '🔴'; // Kayıt ikonu
+                userInput.placeholder = 'Dinleniyor... Konuşun!';
+            };
+
+            recognition.onerror = function(event) {
+                isListening = false;
+                document.getElementById('speakToggle').textContent = '🎤';
+                userInput.placeholder = 'Mesaj yazın...';
+                if (event.error === 'not-allowed') {
+                    appendMessage('bot', 'Lütfen mikrofon izni verin.');
+                }
+            };
+
+            recognition.onend = function() {
+                isListening = false;
+                document.getElementById('speakToggle').textContent = '🎤';
+                userInput.placeholder = 'Mesaj yazın...';
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                userInput.value = transcript;
+                // Metin alındıktan sonra otomatik olarak formu gönder
+                chatForm.dispatchEvent(new Event('submit'));
+            };
+
+            recognition.start();
+        }
+
+        function stopListening() {
+            if (recognition) {
+                recognition.stop();
+            }
+        }
+
+        // ------------------------------------
+        // GENEL YARDIMCI FONKSİYONLAR
+        // ------------------------------------
+
+        // Input alanının yüksekliğini otomatik ayarlar
+        userInput.addEventListener('input', () => {
+            userInput.style.height = 'auto'; 
+            userInput.style.height = Math.min(userInput.scrollHeight, 150) + 'px';
+        });
+
+        function appendMessage(sender, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender);
+
+            if (text.includes('<img src=')) {
+                messageDiv.innerHTML = text; 
+            } else {
+                messageDiv.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            }
+
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return messageDiv;
+        }
+
+        function promptForLearning() {
+            const learningForm = document.createElement('div');
+            learningForm.id = 'learning-prompt';
+            learningForm.innerHTML = `
+                <div class="message bot">
+                    Bu bilgiyi öğrenmek ister misiniz? Lütfen doğru cevabı yazın.
+                </div>
+                <input type="text" id="learningInput" placeholder="Doğru Cevap...">
+                <button id="learnButton" type="button">Öğret!</button>
+            `;
+            chatBox.appendChild(learningForm);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            document.getElementById('learnButton').onclick = handleLearning;
+        }
+
+        async function handleLearning() {
+            const learningInput = document.getElementById('learningInput');
+            const newAnswer = learningInput.value.trim();
+
+            if (!newAnswer) return;
+
+            document.getElementById('learning-prompt').remove();
+
+            appendMessage('user', `Öğrettiğim Bilgi: ${newAnswer}`);
+            const loadingMessage = appendMessage('bot', '📝 Bilgi Kaydediliyor...');
+
+            try {
+                const response = await fetch('/api/learn', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        query: currentUnknownQuery, 
+                        answer: newAnswer     
+                    })
+                });
+
+                const data = await response.json();
+                loadingMessage.remove(); 
+                appendMessage('bot', data.response); 
+                lastBotResponseText = data.response; 
+
+                // Öğrenme cevabı geldikten sonra dinlemeyi tekrar başlat
+                speakResponse(lastBotResponseText, () => {
+                    startListening(); 
+                });
+
+            } catch (error) {
+                loadingMessage.remove();
+                appendMessage('bot', 'Hata: Öğrenme sırasında sunucuya bağlanılamadı.');
+                lastBotResponseText = 'Hata: Öğrenme sırasında sunucuya bağlanılamadı.';
+
+                // Hata durumunda da dinlemeyi tekrar başlat
+                speakResponse(lastBotResponseText, () => {
+                    startListening(); 
+                });
+            }
+
+            currentUnknownQuery = null; 
+        }
+
+        // ------------------------------------
+        // Olay Dinleyicileri (Listeners)
+        // ------------------------------------
+
+        document.getElementById('imageButton').onclick = () => {
+            document.getElementById('imageInput').click();
+        };
+
+        // Konuş/Dinle butonunun mantığı (TTS ve STT'yi yönetir)
+        document.getElementById('speakToggle').addEventListener('click', () => {
+            if (isListening) {
+                stopListening(); 
+            } else if (isSpeaking) {
+                speakResponse(lastBotResponseText); // Durdurmak için tekrar çağrılır
+            } else {
+                // Konuşma ve dinleme kapalıysa, mikrofonu aç (Diyaloğu Başlat)
+                startListening();
+            }
+        });
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (currentUnknownQuery) return; 
+
+            const query = userInput.value.trim();
+            if (query === "") return;
+
+            // Eğer dinleme açıksa durdur
+            if (isListening) {
+                stopListening();
+            }
+            // Eğer konuşma açıksa durdur
+            if (isSpeaking) {
+                speakResponse(lastBotResponseText);
+            }
+
+            userInput.value = '';
+            userInput.style.height = '48px'; 
+
+            appendMessage('user', query);
+
+            const loadingMessage = appendMessage('bot', '✍️ Düşünüyorum...');
+            loadingMessage.id = 'loading';
+
+            // KİM GELİŞTİRDİ KONTROLÜ (main.py'de de kontrol edilse de, gecikmeyi önlemek için burada da kontrol edilebilir)
+            // Ancak bu kontrolü main.py'de bırakmak daha doğru bir mimaridir.
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await response.json();
+
+                loadingMessage.remove(); 
+                appendMessage('bot', data.response); 
+
+                lastBotResponseText = data.response; 
+
+                // Cevap geldikten sonra, otomatik olarak seslendir
+                // Konuşma bittiğinde, startListening callback'i ile tekrar dinlemeye başla
+                speakResponse(lastBotResponseText, () => {
+                    if (!(data.response.includes("Bu bilgiyi veri tabanımda bulamadım") || data.response.includes("Üzgünüm, şu an bu konuya hakim değilim"))) {
+                         startListening();
+                    }
+                });
+
+                if (data.response.includes("Bu bilgiyi veri tabanımda bulamadım") || data.response.includes("Üzgünüm, şu an bu konuya hakim değilim")) {
+                    currentUnknownQuery = query; 
+                    promptForLearning();
+                }
+
+            } catch (error) {
+                if (document.getElementById('loading')) {
+                    document.getElementById('loading').remove();
+                }
+                const errorMessage = 'Hata: Sunucuya bağlanılamadı.';
+                appendMessage('bot', errorMessage);
+                lastBotResponseText = errorMessage;
+
+                // Hata durumunda da dinlemeyi tekrar başlat
+                speakResponse(lastBotResponseText, () => {
+                    startListening(); 
+                });
+            }
+        });
+
+        // Fotoğraf yükleme mantığı
+        document.getElementById('imageInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+                const base64 = event.target.result.split(',')[1];
+                appendMessage('user', `📷 [Fotoğraf Gönderiliyor...]`);
+                const loadingMessage = appendMessage('bot', '🔍 Fotoğrafı Analiz Ediyorum...');
+
+                try {
+                    const response = await fetch('/api/analyze-image', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ image: base64 })
+                    });
+
+                    const data = await response.json();
+                    loadingMessage.remove();
+                    appendMessage('bot', data.response);
+                    lastBotResponseText = data.response; 
+
+                    // Cevap geldikten sonra, otomatik olarak seslendir ve dinlemeyi tekrar başlat
+                    speakResponse(lastBotResponseText, () => {
+                        startListening(); 
+                    });
+
+                } catch (error) {
+                    loadingMessage.remove();
+                    const errorMessage = 'Hata: Fotoğraf analiz edilemedi.';
+                    appendMessage('bot', errorMessage);
+                    lastBotResponseText = errorMessage;
+
+                    // Hata durumunda da dinlemeyi tekrar başlat
+                    speakResponse(lastBotResponseText, () => {
+                        startListening(); 
+                    });
+                }
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        });
+    </script>
+</body>
+</html>

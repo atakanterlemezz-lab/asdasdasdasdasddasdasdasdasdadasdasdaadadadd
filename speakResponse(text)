@@ -1,0 +1,24 @@
+// GÜNCELLENMİŞ FONKSİYON: METİNİ SESE ÇEVİRME (TTS)
+function speakResponse(text) {
+    if ('speechSynthesis' in window) {
+        // Konuşma zaten açıksa durdur
+        if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+            isSpeaking = false;
+            document.getElementById('speakToggle').textContent = '🔊'; // Kapalı ikonu
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(text.replace(/<[^>]*>?/gm, ''));
+        utterance.lang = 'tr-TR'; 
+        utterance.rate = 1.1; 
+
+        // Konuşma başladığında/bittiğinde durumu güncelle
+        utterance.onstart = () => { isSpeaking = true; document.getElementById('speakToggle').textContent = '🛑'; }; // Konuşma ikonu
+        utterance.onend = () => { isSpeaking = false; document.getElementById('speakToggle').textContent = '🔊'; }; // Kapalı ikonu
+
+        window.speechSynthesis.speak(utterance);
+    } else {
+        console.log("Tarayıcınız sesli okuma özelliğini desteklemiyor.");
+    }
+}
